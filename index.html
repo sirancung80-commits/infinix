@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panduan Lengkap Varian Samsung Galaxy J1 Series & J1 Ace</title>
+    <style>
+        :root {
+            --primary: #1428a0;
+            --primary-light: #eef2ff;
+            --secondary: #0f172a;
+            --text: #334155;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --badge-4g: #dcfce7;
+            --badge-4g-text: #166534;
+            --badge-3g: #fef3c7;
+            --badge-3g-text: #92400e;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, #1428a0 0%, #1e40af 100%);
+            color: #ffffff;
+            padding: 36px 32px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px -5px rgba(20, 40, 160, 0.2);
+        }
+        header h1 {
+            font-size: 1.85rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        header p {
+            font-size: 1rem;
+            opacity: 0.92;
+            max-width: 800px;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            align-items: center;
+        }
+        .search-box {
+            flex: 1;
+            min-width: 240px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-box input:focus {
+            border-color: var(--primary);
+        }
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .btn-filter {
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-filter:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+        .btn-filter.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--secondary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-desc {
+            color: var(--muted);
+            font-size: 0.92rem;
+            margin-bottom: 18px;
+        }
+        .table-responsive {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background-color: #f1f5f9;
+            color: var(--secondary);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        .code-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .badge-4g {
+            background: var(--badge-4g);
+            color: var(--badge-4g-text);
+        }
+        .badge-3g {
+            background: var(--badge-3g);
+            color: var(--badge-3g-text);
+        }
+        .grid-family {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+        .family-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            background: #fcfdff;
+        }
+        .family-item h3 {
+            font-size: 1.05rem;
+            color: var(--secondary);
+            margin-bottom: 6px;
+        }
+        .family-item p {
+            font-size: 0.88rem;
+            color: var(--text);
+            margin-top: 8px;
+        }
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 24px;
+            font-size: 0.92rem;
+        }
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-top: 32px;
+            padding-bottom: 20px;
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Daftar Lengkap Tipe &amp; Versi Samsung Galaxy J1 Series</h1>
+        <p>Panduan membedakan kode model resmi Samsung Galaxy J1 Ace (SM-J110 &amp; SM-J111) serta saudara satu keluarganya seperti J120 (J1 2016), J100, dan J1 Mini.</p>
+    </header>
+
+    <div class="info-box">
+        <strong>Catatan Penting:</strong> Kode <strong>SM-J120</strong> bukan tipe J1 Ace, melainkan <strong>Samsung Galaxy J1 (2016)</strong>. Seri <strong>Galaxy J1 Ace</strong> hanya menggunakan awalan kode model <strong>SM-J110</strong> (rilis awal 2015) dan <strong>SM-J111</strong> (versi peningkatan / Value Edition / Neo 2016).
+    </div>
+
+    <div class="controls">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Cari kode tipe (misal: J111F, J110G, J120G, Spreadtrum, 4G)..." onkeyup="filterTable()">
+        </div>
+        <div class="filter-buttons">
+            <button class="btn-filter active" onclick="setCategory('all', this)">Semua Tipe</button>
+            <button class="btn-filter" onclick="setCategory('j1ace', this)">Khusus J1 Ace (J110/J111)</button>
+            <button class="btn-filter" onclick="setCategory('other', this)">Keluarga J1 Lainnya (J100/J120/Mini)</button>
+        </div>
+    </div>
+
+    <!-- BAGIAN 1: VARIAN SAMSUNG GALAXY J1 ACE -->
+    <div class="section-card" id="sec-j1ace">
+        <h2 class="section-title">1. Semua Varian Samsung Galaxy J1 Ace (7 Tipe Resmi)</h2>
+        <p class="section-desc">Secara global, Samsung Galaxy J1 Ace dibagi menjadi 2 generasi kode mesin: seri <strong>SM-J110</strong> (generasi pertama) dan <strong>SM-J111</strong> (J1 Ace VE / Neo dengan spesifikasi lebih tinggi).</p>
+        
+        <div class="table-responsive">
+            <table id="j1aceTable">
+                <thead>
+                    <tr>
+                        <th>Kode Model</th>
+                        <th>Nama Varian</th>
+                        <th>Jaringan</th>
+                        <th>RAM / Internal</th>
+                        <th>Chipset &amp; CPU</th>
+                        <th>Wilayah / Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-cat="j1ace">
+                        <td><span class="code-pill">SM-J111F</span></td>
+                        <td><strong>Galaxy J1 Ace VE / Neo</strong></td>
+                        <td><span class="badge badge-4g">4G LTE</span></td>
+                        <td>1 GB / 8 GB</td>
+                        <td>Spreadtrum SC9830 Quad-core 1.5 GHz</td>
+                        <td><strong>Resmi Indonesia (SEIN)</strong>, Asia, Timur Tengah (Versi tertinggi J1 Ace)</td>
+                    </tr>
+                    <tr data-cat="j1ace">
+                        <td><span class="code-pill">SM-J111M</span></td>
+                        <td>Galaxy J1 Ace Neo</td>
+                        <td><span class="badge badge-4g">4G LTE</span></td>
+                        <td>1 GB / 8 GB</td>
+                        <td>Spreadtrum SC9830 Quad-core 1.5 GHz</td>
+                        <td>Amerika Latin / Brasil</td>
+                    </tr>
+                    <tr data-cat="j1ace">
+                        <td><span class="code-pill">SM-J110G</span></td>
+                        <td>Galaxy J1 Ace (2015)</td>
+                        <td><span class="badge badge-4g">4G LTE</span></td>
+                        <td>768 MB / 4 GB</td>
+                        <td>Spreadtrum SC9830 Quad-core 1.2 GHz</td>
+                        <td><strong>Resmi Indonesia (SEIN)</strong>, India, Asia Tenggara</td>
+                    </tr>
+                    <tr data-cat="j1ace">
+                        <td><span class="code-pill">SM-J110F</span></td>
+                        <td>Galaxy J1 Ace (2015)</td>
+                        <td><span class="badge badge-4g">4G LTE</span></td>
+                        <td>768 MB / 4 GB</td>
+                        <td>Spreadtrum SC9830 Quad-core 1.2 GHz</td>
+                        <td>Eropa, Timur Tengah, Afrika</td>
+                    </tr>
+                    <tr data-cat="j1ace">
+                        <td><span class="code-pill">SM-J110M</span></td>
+                        <td>Galaxy J1 Ace (2015)</td>
+                        <td><span class="badge badge-4g">4G LTE</span></td>
+                        <td>1 GB / 8 GB</td>
+                        <td>Spreadtrum SC9830 Quad-core 1.2 GHz</td>
+                        <td>Amerika Latin / Kolombia</td>
+                    </tr>
+                    <tr data-cat="j1ace">
+                        <td><span class="code-pill">SM-J110H</span></td>
+                        <td>Galaxy J1 Ace Duos (3G)</td>
+                        <td><span class="badge badge-3g">3G HSPA</span></td>
+                        <td>512 MB / 4 GB</td>
+                        <td>Spreadtrum SC8830 Quad-core 1.2 GHz</td>
+                        <td>Versi 3G-only (Banyak beredar di India &amp; pasar berkembang)</td>
+                    </tr>
+                    <tr data-cat="j1ace">
+                        <td><span class="code-pill">SM-J110L</span></td>
+                        <td>Galaxy J1 Ace Duos</td>
+                        <td><span class="badge badge-4g">4G LTE</span></td>
+                        <td>512 MB / 4 GB</td>
+                        <td>Marvell PXA1908 Dual-core 1.3 GHz</td>
+                        <td>Khusus pasar Amerika Latin (Chipset Marvell)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- BAGIAN 2: KELUARGA GALAXY J1 NON-ACE -->
+    <div class="section-card" id="sec-other">
+        <h2 class="section-title">2. Perbedaan dengan Keluarga Galaxy J1 Lainnya (Bukan J1 Ace)</h2>
+        <p class="section-desc">Banyak pengguna sering tertukar antara seri J1 Ace dengan seri Galaxy J1 lainnya karena bentuk bodi dan ukuran layarnya mirip. Berikut daftar kode serinya:</p>
+
+        <div class="table-responsive">
+            <table id="otherTable">
+                <thead>
+                    <tr>
+                        <th>Kode Awalan</th>
+                        <th>Nama Resmi HP</th>
+                        <th>Contoh Tipe Populer</th>
+                        <th>Layar &amp; Baterai</th>
+                        <th>Ciri Utama Pembeda</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-cat="other">
+                        <td><span class="code-pill">SM-J100</span></td>
+                        <td><strong>Samsung Galaxy J1 (2015)</strong></td>
+                        <td>SM-J100H (3G), SM-J100F (4G), SM-J100M</td>
+                        <td>4.3" TFT &bull; 1850 mAh</td>
+                        <td>Generasi paling pertama seri J1, layar belum Super AMOLED (masih TFT), RAM 512 MB.</td>
+                    </tr>
+                    <tr data-cat="other">
+                        <td><span class="code-pill">SM-J110 / J111</span></td>
+                        <td><strong>Samsung Galaxy J1 Ace</strong></td>
+                        <td>SM-J110G, SM-J111F/DS</td>
+                        <td>4.3" Super AMOLED &bull; 1900 mAh</td>
+                        <td>Bodi memiliki sudut bingkai transparan/kaca khas, layar Super AMOLED 4.3 inci.</td>
+                    </tr>
+                    <tr data-cat="other">
+                        <td><span class="code-pill">SM-J120</span></td>
+                        <td><strong>Samsung Galaxy J1 (2016)</strong></td>
+                        <td>SM-J120G (4G Indo), SM-J120F, SM-J120H (3G)</td>
+                        <td>4.5" Super AMOLED &bull; 2050 mAh</td>
+                        <td>Layar lebih besar (4.5 inci), desain bodi membulat standar tanpa sudut transparan, OS Android 5.1.1.</td>
+                    </tr>
+                    <tr data-cat="other">
+                        <td><span class="code-pill">SM-J105</span></td>
+                        <td><strong>Samsung Galaxy J1 Mini</strong></td>
+                        <td>SM-J105F (4G Indo), SM-J105H (3G), SM-J105B</td>
+                        <td>4.0" TFT &bull; 1500 mAh</td>
+                        <td>Ukuran mungil 4.0 inci, tanpa kamera depan di beberapa varian atau kamera VGA, RAM 768MB/1GB.</td>
+                    </tr>
+                    <tr data-cat="other">
+                        <td><span class="code-pill">SM-J106</span></td>
+                        <td><strong>Samsung Galaxy J1 Mini Prime</strong></td>
+                        <td>SM-J106F (4G), SM-J106H (3G), SM-J106B</td>
+                        <td>4.0" TFT &bull; 1500 mAh</td>
+                        <td>Penerus J1 Mini dengan Android 6.0 Marshmallow bawaan dan memori internal 8 GB.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- BAGIAN 3: ARTI HURUF BELAKANG SAMSUNG -->
+    <div class="section-card">
+        <h2 class="section-title">3. Arti Huruf di Belakang Kode Model Samsung</h2>
+        <p class="section-desc">Memahami arti huruf terakhir pada kode seperti <strong>SM-J111F/DS</strong> atau <strong>SM-J120G</strong>:</p>
+        <div class="grid-family">
+            <div class="family-item">
+                <span class="code-pill">Huruf F / G / M</span>
+                <h3>Varian Jaringan 4G LTE</h3>
+                <p>Menandakan perangkat sudah mendukung jaringan 4G LTE sesuai pita frekuensi wilayah (F untuk Global/Asia, G untuk Asia Tenggara/Indonesia/India, M untuk Amerika Latin).</p>
+            </div>
+            <div class="family-item">
+                <span class="code-pill">Huruf H</span>
+                <h3>Varian Jaringan 3G Only</h3>
+                <p>Menandakan perangkat hanya mendukung jaringan maksimal 3G HSPA+ dan belum memiliki modem 4G LTE.</p>
+            </div>
+            <div class="family-item">
+                <span class="code-pill">Akhiran /DS</span>
+                <h3>Dual SIM (Duos)</h3>
+                <p>Singkatan dari <em>Dual SIM</em>. Hampir seluruh unit Samsung Galaxy J1 Ace dan J1 2016 yang masuk resmi ke Indonesia memiliki kode <strong>/DS</strong> (contoh: SM-J111F/DS).</p>
+            </div>
+            <div class="family-item">
+                <span class="code-pill">Label VE / Neo</span>
+                <h3>Value Edition (Penyegaran)</h3>
+                <p>Versi penyegaran spesifikasi (seperti SM-J111F) dengan peningkatan clock CPU dari 1.2 GHz ke 1.5 GHz serta RAM/ROM naik menjadi 1 GB / 8 GB.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Referensi Spesifikasi Teknis Samsung Galaxy J1 Series &bull; Siap digunakan secara offline
+    </footer>
+</div>
+
+<script>
+    let currentCategory = 'all';
+
+    function setCategory(cat, btn) {
+        currentCategory = cat;
+        document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const secAce = document.getElementById('sec-j1ace');
+        const secOther = document.getElementById('sec-other');
+
+        if (cat === 'all') {
+            secAce.classList.remove('hidden');
+            secOther.classList.remove('hidden');
+        } else if (cat === 'j1ace') {
+            secAce.classList.remove('hidden');
+            secOther.classList.add('hidden');
+        } else if (cat === 'other') {
+            secAce.classList.add('hidden');
+            secOther.classList.remove('hidden');
+        }
+        filterTable();
+    }
+
+    function filterTable() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const rows = document.querySelectorAll('tbody tr');
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            if (text.includes(query)) {
+                row.classList.remove('hidden');
+            } else {
+                row.classList.add('hidden');
+            }
+        });
+    }
+</script>
+</body>
+</html>
