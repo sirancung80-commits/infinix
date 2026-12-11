@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hi-Res Lyrics Player (FLAC / WAV / LRC)</title>
+  <style>
+    :root {
+      --bg-main: #080b12;
+      --bg-card: #111622;
+      --bg-elevated: #192132;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --accent-blue: #38bdf8;
+      --accent-blue-glow: rgba(56, 189, 248, 0.25);
+      --accent-amber: #fbbf24;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-dim: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px;
+      gap: 10px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .brand .badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: var(--accent-amber);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-outline {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #06101d;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Lyrics Box */
+    .lyrics-wrapper {
+      position: relative;
+      flex: 1.25;
+      min-height: 170px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lyrics-wrapper::before,
+    .lyrics-wrapper::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 36px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .lyrics-wrapper::before {
+      top: 0;
+      background: linear-gradient(to bottom, var(--bg-card), transparent);
+    }
+
+    .lyrics-wrapper::after {
+      bottom: 0;
+      background: linear-gradient(to top, var(--bg-card), transparent);
+    }
+
+    .lyrics-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 85px 16px;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+
+    .lyrics-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .lyric-line {
+      text-align: center;
+      padding: 9px 10px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text-dim);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      user-select: none;
+    }
+
+    .lyric-line:hover {
+      color: var(--text-secondary);
+    }
+
+    .lyric-line.active {
+      color: var(--accent-blue);
+      font-size: 19px;
+      font-weight: 700;
+      transform: scale(1.03);
+      text-shadow: 0 0 18px var(--accent-blue-glow);
+    }
+
+    .no-lyrics-msg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.5;
+      gap: 8px;
+    }
+
+    /* Sync Offset Pill */
+    .sync-bar {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .sync-bar button {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Player Control Card */
+    .player-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 14px;
+      flex-shrink: 0;
+    }
+
+    .track-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .track-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .track-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .format-pill {
+      background: var(--bg-main);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .progress-wrap {
+      margin-top: 10px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #2c374e;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .btn-ctrl {
+      background: transparent;
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .btn-play {
+      background: var(--accent-blue);
+      color: #06101d;
+      width: 52px;
+      height: 44px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .btn-loop {
+      font-size: 11px;
+      font-weight: 600;
+      width: auto;
+      padding: 0 10px;
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      height: 34px;
+    }
+
+    .btn-loop.active {
+      color: var(--accent-amber);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    /* Playlist Section */
+    .playlist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .playlist-box {
+      flex: 0.85;
+      min-height: 110px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .song-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .song-item.playing {
+      background: #0c192c;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .song-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .song-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-item.playing .song-item-title {
+      color: var(--accent-blue);
+    }
+
+    .song-item-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-item-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--bg-main);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .song-item.playing .song-item-tag {
+      color: var(--accent-blue);
+    }
+
+    /* Modal Edit LRC */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-card h2 {
+      font-size: 16px;
+    }
+
+    .modal-card p {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .modal-card textarea {
+      width: 100%;
+      height: 200px;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <h1>Hi-Res Lyrics</h1>
+        <span class="badge">FLAC • WAV • MP3 • LRC SYNC</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline" id="btnEditLrc">✎ Lirik LRC</button>
+        <button class="btn-primary" id="btnUpload">+ Upload</button>
+        <input
+          type="file"
+          id="fileInput"
+          multiple
+          accept=".flac,.wav,.mp3,.ogg,.m4a,.aac,.lrc,audio/*"
+          hidden
+        />
+      </div>
+    </div>
+
+    <!-- Area Lirik Karaoke -->
+    <div class="lyrics-wrapper">
+      <div class="sync-bar" title="Geser waktu sinkronisasi lirik jika terlalu cepat/lambat">
+        <span>Sync:</span>
+        <button id="btnOffsetMinus">-0.2s</button>
+        <span id="tvOffset">0.0s</span>
+        <button id="btnOffsetPlus">+0.2s</button>
+      </div>
+
+      <div class="lyrics-container" id="lyricsContainer"></div>
+
+      <div class="no-lyrics-msg" id="noLyricsMsg" style="display: none;">
+        <strong>Belum ada lirik sinkron (.lrc)</strong>
+        <span>Upload file <code>.lrc</code> bernama sama dengan lagu atau klik tombol <b>✎ Lirik LRC</b> di atas untuk menempel lirik.</span>
+      </div>
+    </div>
+
+    <!-- Panel Pemutar -->
+    <div class="player-card">
+      <div class="track-meta-row">
+        <div class="track-info">
+          <div class="track-title" id="tvTitle">Memuat lagu...</div>
+          <div class="track-artist" id="tvArtist">-</div>
+        </div>
+        <div class="format-pill" id="tvFormat">WAV</div>
+      </div>
+
+      <div class="progress-wrap">
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.05" />
+        <div class="time-row">
+          <span id="tvCurrentTime">00:00</span>
+          <span id="tvTotalTime">00:00</span>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button class="btn-ctrl" id="btnPrev" title="Sebelumnya">⏮</button>
+        <button class="btn-play" id="btnPlayPause" title="Putar / Jeda">▶</button>
+        <button class="btn-ctrl" id="btnNext" title="Berikutnya">⏭</button>
+        <button class="btn-ctrl btn-loop" id="btnLoop">🔁 Off</button>
+      </div>
+    </div>
+
+    <!-- Daftar Lagu -->
+    <div class="playlist-header">
+      <span id="tvPlaylistCount">Daftar Lagu (0)</span>
+      <span>Tertanam &amp; Upload HP</span>
+    </div>
+    <div class="playlist-box" id="playlistBox"></div>
+  </div>
+
+  <!-- Modal Tempel / Edit Lirik LRC -->
+  <div class="modal-backdrop" id="lrcModal">
+    <div class="modal-card">
+      <h2>Tempel / Edit Lirik (.LRC)</h2>
+      <p>Format timestamp: <code>[menit:detik.milidetik] teks lirik</code></p>
+      <textarea
+        id="lrcTextarea"
+        placeholder="[00:12.00]Baris pertama lirik lagu&#10;[00:16.50]Baris kedua mengikuti penyanyi"
+      ></textarea>
+      <div class="modal-actions">
+        <button class="btn-outline" id="btnCancelLrc">Batal</button>
+        <button class="btn-primary" id="btnSaveLrc">Simpan Lirik</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioPlayer" preload="metadata"></audio>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI LAGU TERTANAM MANUAL (EDIT BAGIAN INI DI GITHUB)
+    // =========================================================================
+    // Cara menanam lagu manual di GitHub:
+    // - Upload file .flac / .wav / .mp3 ke repository GitHub (misal folder: music/lagu1.flac)
+    // - Tambahkan objek baru di dalam array EMBEDDED_SONGS di bawah ini.
+    const EMBEDDED_SONGS = [
+      {
+        title: "Demo Melodi Lossless (Bawaan)",
+        artist: "Synth WAV Generator",
+        format: "WAV",
+        src: "", // Kosong = otomatis memakai audio WAV sintetis bawaan untuk tes
+        lrc: `[00:00.00]Selamat datang di Hi-Res Lyrics Player
+[00:03.20]Mendukung pemutaran FLAC, WAV, MP3, dan OGG
+[00:06.50]Lirik otomatis menyala mengikuti penyanyi
+[00:09.80]Ketuk baris lirik mana pun untuk melompat
+[00:13.00]Tekan + Upload untuk memutar lagu dari HP`
+      }
+      /*
+      ,
+      {
+        title: "Judul Lagu Pertama",
+        artist: "Nama Penyanyi",
+        format: "FLAC",
+        src: "music/lagu_pertama.flac",
+        lrc: `[00:10.00]Baris pertama lirik lagu
+[00:14.50]Baris kedua lirik lagu
+[00:19.00]Baris ketiga lirik lagu`
+      }
+      */
+    ];
+
+    // =========================================================================
+    // 2. STATE & ELEMEN DOM
+    // =========================================================================
+    const audio = document.getElementById("audioPlayer");
+    const lyricsContainer = document.getElementById("lyricsContainer");
+    const noLyricsMsg = document.getElementById("noLyricsMsg");
+    const playlistBox = document.getElementById("playlistBox");
+    const tvTitle = document.getElementById("tvTitle");
+    const tvArtist = document.getElementById("tvArtist");
+    const tvFormat = document.getElementById("tvFormat");
+    const tvCurrentTime = document.getElementById("tvCurrentTime");
+    const tvTotalTime = document.getElementById("tvTotalTime");
+    const tvPlaylistCount = document.getElementById("tvPlaylistCount");
+    const tvOffset = document.getElementById("tvOffset");
+    const seekBar = document.getElementById("seekBar");
+    const btnPlayPause = document.getElementById("btnPlayPause");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnLoop = document.getElementById("btnLoop");
+    const btnUpload = document.getElementById("btnUpload");
+    const fileInput = document.getElementById("fileInput");
+    const btnEditLrc = document.getElementById("btnEditLrc");
+    const lrcModal = document.getElementById("lrcModal");
+    const lrcTextarea = document.getElementById("lrcTextarea");
+    const btnCancelLrc = document.getElementById("btnCancelLrc");
+    const btnSaveLrc = document.getElementById("btnSaveLrc");
+    const btnOffsetMinus = document.getElementById("btnOffsetMinus");
+    const btnOffsetPlus = document.getElementById("btnOffsetPlus");
+
+    let playlist = [];
+    let currentIndex = -1;
+    let activeLyricIndex = -1;
+    let isSeeking = false;
+    let isLoopOne = false;
+    let lyricOffsetMs = 0;
+    let userScrollingLyrics = false;
+    let scrollPauseTimer = null;
+    let rafId = null;
+
+    // =========================================================================
+    // 3. PARSER LIRIK .LRC
+    // =========================================================================
+    function parseLrc(rawText) {
+      if (!rawText || !rawText.trim()) return [];
+      const lines = rawText.split(/\r?\n/);
+      const timeRegex = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+      const parsed = [];
+
+      for (const line of lines) {
+        let match;
+        const timestamps = [];
+        let lastIndex = 0;
+        timeRegex.lastIndex = 0;
+
+        while ((match = timeRegex.exec(line)) !== null) {
+          const min = parseInt(match[1], 10);
+          const sec = parseInt(match[2], 10);
+          const frac = match[3] || "0";
+          let ms = 0;
+          if (frac.length === 1) ms = parseInt(frac, 10) * 100;
+          else if (frac.length === 2) ms = parseInt(frac, 10) * 10;
+          else ms = parseInt(frac.slice(0, 3), 10);
+
+          timestamps.push(min * 60000 + sec * 1000 + ms);
+          lastIndex = timeRegex.lastIndex;
+        }
+
+        if (timestamps.length > 0) {
+          const text = line.slice(lastIndex).trim() || "♪  •  ♪";
+          for (const timeMs of timestamps) {
+            parsed.push({ timeMs, text });
+          }
+        }
+      }
+
+      parsed.sort((a, b) => a.timeMs - b.timeMs);
+      return parsed;
+    }
+
+    // =========================================================================
+    // 4. GENERATOR AUDIO WAV DEMO (16-BIT PCM)
+    // =========================================================================
+    function createDemoWavUrl() {
+      const sampleRate = 22050;
+      const durationSec = 16.5;
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true); // 16-bit
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
+
+      const chords = [
+        [261.63, 329.63, 392.0],  // C
+        [220.0, 261.63, 329.63],  // Am
+        [174.61, 220.0, 261.63],  // F
+        [196.0, 246.94, 293.66],  // G
+        [261.63, 329.63, 392.0]   // C
+      ];
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const chordIdx = Math.min(chords.length - 1, Math.floor(t / 3.3));
+        const notes = chords[chordIdx];
+        const env = Math.sin(Math.PI * Math.min(1, (t % 3.3) / 3.3));
+        let sample = 0;
+        for (const freq of notes) {
+          sample += Math.sin(2 * Math.PI * freq * t);
+        }
+        sample = (sample / notes.length) * 0.28 * (0.35 + 0.65 * env);
+        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+      }
+
+      const blob = new Blob([buffer], { type: "audio/wav" });
+      return URL.createObjectURL(blob);
+    }
+
+    // =========================================================================
+    // 5. INISIALISASI PLAYLIST & PEMUTARAN
+    // =========================================================================
+    function initPlaylist() {
+      playlist = EMBEDDED_SONGS.map((item, idx) => {
+        const src = item.src && item.src.trim() !== "" ? item.src : createDemoWavUrl();
+        const rawLrc = item.lrc || "";
+        return {
+          id: "embedded_" + idx,
+          title: item.title || "Lagu Tertanam " + (idx + 1),
+          artist: item.artist || "Tertanam",
+          format: (item.format || getExt(src)).toUpperCase(),
+          isEmbedded: true,
+          src,
+          rawLrc,
+          lyrics: parseLrc(rawLrc)
+        };
+      });
+
+      renderPlaylist();
+      if (playlist.length > 0) {
+        loadSong(0, false);
+      }
+    }
+
+    function renderPlaylist() {
+      tvPlaylistCount.textContent = `Daftar Lagu (${playlist.length})`;
+      playlistBox.innerHTML = "";
+
+      playlist.forEach((song, idx) => {
+        const row = document.createElement("div");
+        row.className = "song-item" + (idx === currentIndex ? " playing" : "");
+        const originLabel = song.isEmbedded ? "TERTANAM" : "UPLOAD";
+        const lyricLabel = song.lyrics.length > 0 ? "LIRIK SINKRON" : "TANPA LIRIK";
+
+        row.innerHTML = `
+          <div class="song-item-info">
+            <div class="song-item-title">${escapeHtml(song.title)}</div>
+            <div class="song-item-sub">${originLabel} • ${escapeHtml(song.artist)} • ${lyricLabel}</div>
+          </div>
+          <div class="song-item-tag">${escapeHtml(song.format)}</div>
+        `;
+
+        row.addEventListener("click", () => loadSong(idx, true));
+        playlistBox.appendChild(row);
+      });
+    }
+
+    function loadSong(index, autoPlay) {
+      if (index < 0 || index >= playlist.length) return;
+      currentIndex = index;
+      activeLyricIndex = -1;
+      const song = playlist[index];
+
+      audio.src = song.src;
+      audio.loop = isLoopOne;
+      seekBar.value = 0;
+      tvCurrentTime.textContent = "00:00";
+      tvTotalTime.textContent = "00:00";
+
+      tvTitle.textContent = song.title;
+      tvArtist.textContent = `${song.artist} • ${song.isEmbedded ? "Tertanam" : "Upload HP"}`;
+      tvFormat.textContent = song.format;
+
+      renderLyrics(song.lyrics);
+      renderPlaylist();
+
+      if (autoPlay) {
+        audio.play().catch(() => {
+          btnPlayPause.textContent = "▶";
+        });
+      } else {
+        btnPlayPause.textContent = "▶";
+      }
+    }
+
+    function renderLyrics(lyrics) {
+      lyricsContainer.innerHTML = "";
+      if (!lyrics || lyrics.length === 0) {
+        noLyricsMsg.style.display = "flex";
+        return;
+      }
+      noLyricsMsg.style.display = "none";
+
+      lyrics.forEach((line, idx) => {
+        const div = document.createElement("div");
+        div.className = "lyric-line";
+        div.dataset.index = idx;
+        div.textContent = line.text;
+        div.addEventListener("click", () => {
+          audio.currentTime = line.timeMs / 1000;
+          if (audio.paused) audio.play().catch(() => {});
+          syncLyricsNow(true);
+        });
+        lyricsContainer.appendChild(div);
+      });
+    }
+
+    // =========================================================================
+    // 6. SINKRONISASI LIRIK REAL-TIME (60 FPS)
+    // =========================================================================
+    function syncLoop() {
+      if (!audio.paused && !isSeeking) {
+        seekBar.value = audio.currentTime;
+        tvCurrentTime.textContent = formatTime(audio.currentTime);
+        syncLyricsNow(false);
+      }
+      rafId = requestAnimationFrame(syncLoop);
+    }
+
+    function syncLyricsNow(forceCenter) {
+      if (currentIndex < 0 || currentIndex >= playlist.length) return;
+      const lyrics = playlist[currentIndex].lyrics;
+      if (!lyrics || lyrics.length === 0) return;
+
+      const currentMs = audio.currentTime * 1000 + lyricOffsetMs;
+      let newIdx = -1;
+
+      for (let i = 0; i < lyrics.length; i++) {
+        if (currentMs >= lyrics[i].timeMs) {
+          newIdx = i;
+        } else {
+          break;
+        }
+      }
+
+      if (newIdx !== activeLyricIndex) {
+        const prevEl = lyricsContainer.querySelector(".lyric-line.active");
+        if (prevEl) prevEl.classList.remove("active");
+
+        activeLyricIndex = newIdx;
+        if (activeLyricIndex >= 0) {
+          const activeEl = lyricsContainer.children[activeLyricIndex];
+          if (activeEl) {
+            activeEl.classList.add("active");
+            if (!userScrollingLyrics || forceCenter) {
+              const targetTop =
+                activeEl.offsetTop -
+                lyricsContainer.clientHeight / 2 +
+                activeEl.clientHeight / 2;
+              lyricsContainer.scrollTo({ top: targetTop, behavior: "smooth" });
+            }
+          }
+        }
+      }
+    }
+
+    // Jeda auto-scroll sebentar jika pengguna menggeser lirik secara manual
+    lyricsContainer.addEventListener("touchstart", pauseAutoScroll, { passive: true });
+    lyricsContainer.addEventListener("wheel", pauseAutoScroll, { passive: true });
+
+    function pauseAutoScroll() {
+      userScrollingLyrics = true;
+      clearTimeout(scrollPauseTimer);
+      scrollPauseTimer = setTimeout(() => {
+        userScrollingLyrics = false;
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 7. UPLOAD FILE DARI HP (FLAC, WAV, MP3, LRC)
+    // =========================================================================
+    btnUpload.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      const lrcMap = new Map();
+      const audioFiles = [];
+
+      for (const file of files) {
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith(".lrc")) {
+          const text = await file.text();
+          lrcMap.set(getBaseName(file.name).toLowerCase(), text);
+        } else {
+          audioFiles.push(file);
+        }
+      }
+
+      const addedSongs = [];
+      for (const file of audioFiles) {
+        const baseName = getBaseName(file.name);
+        const ext = getExt(file.name).toUpperCase();
+        const rawLrc = lrcMap.get(baseName.toLowerCase()) || "";
+
+        const song = {
+          id: "upload_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          title: baseName,
+          artist: "File Upload HP",
+          format: ext || "AUDIO",
+          isEmbedded: false,
+          src: URL.createObjectURL(file),
+          rawLrc,
+          lyrics: parseLrc(rawLrc)
+        };
+        playlist.push(song);
+        addedSongs.push(song);
+      }
+
+      // Jika hanya upload .lrc terpisah, pasangkan ke lagu bernama sama atau lagu aktif
+      if (audioFiles.length === 0 && lrcMap.size > 0) {
+        for (const [key, text] of lrcMap.entries()) {
+          let matched = false;
+          for (const song of playlist) {
+            if (song.title.toLowerCase() === key) {
+              song.rawLrc = text;
+              song.lyrics = parseLrc(text);
+              matched = true;
+            }
+          }
+          if (!matched && currentIndex >= 0) {
+            playlist[currentIndex].rawLrc = text;
+            playlist[currentIndex].lyrics = parseLrc(text);
+          }
+        }
+        if (currentIndex >= 0) {
+          renderLyrics(playlist[currentIndex].lyrics);
+          syncLyricsNow(true);
+        }
+      }
+
+      renderPlaylist();
+
+      if (addedSongs.length > 0) {
+        loadSong(playlist.length - addedSongs.length, true);
+      }
+
+      fileInput.value = "";
+    });
+
+    // =========================================================================
+    // 8. KONTROL PEMUTAR & MODAL LRC
+    // =========================================================================
+    btnPlayPause.addEventListener("click", () => {
+      if (playlist.length === 0) return;
+      if (audio.paused) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+    });
+
+    audio.addEventListener("play", () => {
+      btnPlayPause.textContent = "⏸";
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(syncLoop);
+    });
+
+    audio.addEventListener("pause", () => {
+      btnPlayPause.textContent = "▶";
+      cancelAnimationFrame(rafId);
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      if (isFinite(audio.duration)) {
+        seekBar.max = audio.duration;
+        tvTotalTime.textContent = formatTime(audio.duration);
+      }
+    });
+
+    audio.addEventListener("ended", () => {
+      if (!isLoopOne) {
+        const next = (currentIndex + 1) % playlist.length;
+        loadSong(next, true);
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      alert("File audio gagal diputar. Pastikan path file di GitHub benar atau format didukung browser HP.");
+    });
+
+    btnPrev.addEventListener("click", () => {
+      if (playlist.length === 0) return;
+      const prev = (currentIndex - 1 + playlist.length) % playlist.length;
+      loadSong(prev, true);
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (playlist.length === 0) return;
+      const next = (currentIndex + 1) % playlist.length;
+      loadSong(next, true);
+    });
+
+    btnLoop.addEventListener("click", () => {
+      isLoopOne = !isLoopOne;
+      audio.loop = isLoopOne;
+      btnLoop.textContent = isLoopOne ? "🔂 1 Lagu" : "🔁 Off";
+      btnLoop.classList.toggle("active", isLoopOne);
+    });
+
+    seekBar.addEventListener("input", () => {
+      isSeeking = true;
+      tvCurrentTime.textContent = formatTime(parseFloat(seekBar.value));
+    });
+
+    seekBar.addEventListener("change", () => {
+      audio.currentTime = parseFloat(seekBar.value);
+      isSeeking = false;
+      syncLyricsNow(true);
+    });
+
+    btnOffsetMinus.addEventListener("click", () => {
+      lyricOffsetMs -= 200;
+      tvOffset.textContent = (lyricOffsetMs / 1000).toFixed(1) + "s";
+      syncLyricsNow(false);
+    });
+
+    btnOffsetPlus.addEventListener("click", () => {
+      lyricOffsetMs += 200;
+      tvOffset.textContent = (lyricOffsetMs / 1000).toFixed(1) + "s";
+      syncLyricsNow(false);
+    });
+
+    btnEditLrc.addEventListener("click", () => {
+      if (currentIndex < 0) return;
+      lrcTextarea.value = playlist[currentIndex].rawLrc || "";
+      lrcModal.classList.add("open");
+    });
+
+    btnCancelLrc.addEventListener("click", () => lrcModal.classList.remove("open"));
+
+    btnSaveLrc.addEventListener("click", () => {
+      if (currentIndex < 0) return;
+      const text = lrcTextarea.value;
+      playlist[currentIndex].rawLrc = text;
+      playlist[currentIndex].lyrics = parseLrc(text);
+      activeLyricIndex = -1;
+      renderLyrics(playlist[currentIndex].lyrics);
+      renderPlaylist();
+      syncLyricsNow(true);
+      lrcModal.classList.remove("open");
+    });
+
+    // =========================================================================
+    // 9. UTILITAS
+    // =========================================================================
+    function getBaseName(fileName) {
+      const idx = fileName.lastIndexOf(".");
+      return idx > 0 ? fileName.slice(0, idx) : fileName;
+    }
+
+    function getExt(fileName) {
+      const clean = fileName.split("?")[0];
+      const idx = clean.lastIndexOf(".");
+      return idx > 0 && idx < clean.length - 1 ? clean.slice(idx + 1) : "WAV";
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Jalankan saat halaman dibuka
+    initPlaylist();
+  </script>
+</body>
+</html>
