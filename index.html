@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kombo Maut CS Free Fire: Xayne + Rafael (Auto Win Licik)</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --card: #151b26;
+    --card-border: #263042;
+    --accent: #ff5e1a;
+    --accent-glow: rgba(255, 94, 26, 0.25);
+    --gold: #f5b942;
+    --cyan: #00d2ff;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --success: #2ea043;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 24px 16px;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    padding: 32px 20px;
+    background: linear-gradient(145deg, #161d2b, #0e131c);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .badge {
+    display: inline-block;
+    background: var(--accent-glow);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: #ffffff;
+  }
+  h1 span {
+    color: var(--accent);
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .alert-box {
+    background: rgba(245, 185, 66, 0.1);
+    border-left: 4px solid var(--gold);
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-bottom: 28px;
+    font-size: 0.95rem;
+  }
+  .alert-box strong {
+    color: var(--gold);
+  }
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 220px;
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--card-border);
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+  .tab-btn:hover {
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #ff5e1a, #d94306);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 4px 15px var(--accent-glow);
+  }
+  .build-panel {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .build-panel.active {
+    display: block;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .skill-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px;
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .skill-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--cyan);
+  }
+  .skill-card.core {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(255,94,26,0.08) 0%, var(--card) 100%);
+  }
+  .slot-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+  .slot-active { background: #ff5e1a; color: #fff; }
+  .slot-passive { background: #263042; color: var(--cyan); }
+  .skill-name {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .skill-title {
+    font-size: 0.85rem;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .skill-desc {
+    font-size: 0.88rem;
+    color: #c9d1d9;
+  }
+  .section-box {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .section-box h2 {
+    font-size: 1.2rem;
+    color: #fff;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 8px;
+  }
+  .reason-list {
+    list-style: none;
+  }
+  .reason-list li {
+    margin-bottom: 12px;
+    padding-left: 24px;
+    position: relative;
+    font-size: 0.95rem;
+  }
+  .reason-list li::before {
+    content: "⚡";
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+  }
+  .step-card {
+    background: #0f141d;
+    border: 1px solid #1f293a;
+    border-radius: 10px;
+    padding: 15px;
+  }
+  .step-num {
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .gear-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .gear-pill {
+    background: #0f141d;
+    border: 1px solid var(--card-border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+  }
+  .gear-pill strong {
+    color: var(--cyan);
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 30px;
+    padding-top: 16px;
+    border-top: 1px solid var(--card-border);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="badge">Clash Squad Meta Loadout</div>
+    <h1>Kombo Licik <span>Xayne + Rafael</span></h1>
+    <p class="subtitle">Racikan skill paling menyebalkan di mode Clash Squad: sekali musuh knock langsung hilang tanpa sempat di-revive, dilanjut tabrak pakai Shield tebal tanpa henti.</p>
+  </header>
+
+  <div class="alert-box">
+    <strong>Catatan Penting Sistem Slot FF:</strong> Di Free Fire, setiap karakter hanya memiliki <strong>4 Slot Skill</strong> (1 Skill Aktif + 3 Skill Pasif). Karena <strong>Xayne (Aktif)</strong> dan <strong>Rafael (Pasif)</strong> sudah memakai 2 slot utama, kamu tinggal mengisi <strong>2 slot pasif tersisa</strong> agar kombonya jadi 100% sempurna.
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('licik', this)">1. Build Wallhack &amp; Instan Hilang (Paling Licik)</button>
+    <button class="tab-btn" onclick="switchTab('kebal', this)">2. Build Kebal &amp; Tembus Vest (Auto Clutch)</button>
+  </div>
+
+  <!-- BUILD 1 -->
+  <div id="licik" class="build-panel active">
+    <div class="grid-4">
+      <div class="skill-card core">
+        <span class="slot-tag slot-active">Slot Aktif (Wajib)</span>
+        <div class="skill-name">Xayne</div>
+        <div class="skill-title">Xtreme Encounter</div>
+        <p class="skill-desc">Dapat <strong>70 Shield Point</strong> sementara (15 detik). Tiap menjatuhkan musuh, Shield langsung penuh lagi &amp; durasi reset.</p>
+      </div>
+      <div class="skill-card core">
+        <span class="slot-tag slot-passive">Slot Pasif 1 (Wajib)</span>
+        <div class="skill-name">Rafael</div>
+        <div class="skill-title">Dead Silent</div>
+        <p class="skill-desc">Peredam suara otomatis untuk <em>Marksman Rifle &amp; Sniper</em>. Musuh yang knock kehilangan darah jauh lebih cepat.</p>
+      </div>
+      <div class="skill-card">
+        <span class="slot-tag slot-passive">Slot Pasif 2 (Licik)</span>
+        <div class="skill-name">Moco</div>
+        <div class="skill-title">Hacker's Eye</div>
+        <p class="skill-desc">Menandai posisi musuh yang tertembak selama beberapa detik dan membagikannya ke seluruh rekan satu tim.</p>
+      </div>
+      <div class="skill-card">
+        <span class="slot-tag slot-passive">Slot Pasif 3 (Licik)</span>
+        <div class="skill-name">Otho</div>
+        <div class="skill-title">Memory Mist</div>
+        <p class="skill-desc">Saat musuh knock, posisi &amp; pergerakan semua teman musuh di sekitar langsung ketahuan plus kena efek lambat (slow).</p>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <h2>Alasan Kuat Kenapa Kombo Ini "Auto Win Licik" di CS</h2>
+      <ul class="reason-list">
+        <li><strong>Efek Instan Kill Tanpa Revive:</strong> Map Clash Squad ukurannya sempit. Begitu satu musuh kena tembakan Woodpecker/AC80 dengan pasif <em>Rafael</em>, darah knock mereka habis dalam hitungan detik. Musuh tidak punya waktu untuk lempar Gloo Wall atau pakai Dimitri/Thiva.</li>
+        <li><strong>Buka Peta &amp; Anti-Flank (Moco + Otho):</strong> Begitu satu peluru mengenai musuh, <em>Moco</em> menandai target. Saat target itu tumbang, <em>Otho</em> langsung membongkar lokasi seluruh teman musuh yang bersembunyi di balik tembok sekaligus memperlambat gerakan mereka.</li>
+        <li><strong>Snowball Shield Tanpa Batas (Xayne):</strong> Karena lokasi musuh yang melambat sudah terlihat jelas lewat Otho, kamu tinggal aktifkan <em>Xayne</em> (+70 Shield) dan maju menghabisi sisa musuh. Setiap musuh berikutnya tumbang, Shield 70 poin milikmu terisi ulang penuh!</li>
+        <li><strong>Serangan Siluman Tanpa Jejak:</strong> Efek peredam <em>Rafael</em> membuat tembakanmu tidak muncul di minimap lawan, sehingga musuh kebingungan menentukan arah tembakan di ronde awal.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- BUILD 2 -->
+  <div id="kebal" class="build-panel">
+    <div class="grid-4">
+      <div class="skill-card core">
+        <span class="slot-tag slot-active">Slot Aktif (Wajib)</span>
+        <div class="skill-name">Xayne</div>
+        <div class="skill-title">Xtreme Encounter</div>
+        <p class="skill-desc">Dapat <strong>70 Shield Point</strong> sementara (15 detik). Tiap menjatuhkan musuh, Shield langsung penuh lagi &amp; durasi reset.</p>
+      </div>
+      <div class="skill-card core">
+        <span class="slot-tag slot-passive">Slot Pasif 1 (Wajib)</span>
+        <div class="skill-name">Rafael</div>
+        <div class="skill-title">Dead Silent</div>
+        <p class="skill-desc">Peredam suara otomatis untuk <em>Marksman Rifle &amp; Sniper</em>. Musuh yang knock kehilangan darah jauh lebih cepat.</p>
+      </div>
+      <div class="skill-card">
+        <span class="slot-tag slot-passive">Slot Pasif 2 (Damage)</span>
+        <div class="skill-name">Hayato</div>
+        <div class="skill-title">Bushido</div>
+        <p class="skill-desc">Meningkatkan penetrasi armor secara drastis saat HP berkurang, membuat tembakan tetap sakit menembus Vest Level 3/4.</p>
+      </div>
+      <div class="skill-card">
+        <span class="slot-tag slot-passive">Slot Pasif 3 (Sustain)</span>
+        <div class="skill-name">Jota</div>
+        <div class="skill-title">Sustained Raids</div>
+        <p class="skill-desc">Menembak musuh langsung memulihkan HP, dan menjatuhkan musuh memberikan tambahan HP instan untuk bertahan hidup.</p>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <h2>Alasan Kuat Kenapa Kombo Ini Menang Duel 1 vs 4</h2>
+      <ul class="reason-list">
+        <li><strong>Total Darah Efektif Hingga 300+ HP:</strong> Saat memakai Vest &amp; Helm lalu menekan skill <em>Xayne</em> (+70 Shield), ditambah pemulihan HP otomatis dari <em>Jota</em> setiap kali peluru masuk, kamu hampir mustahil ditumbangkan dalam duel jarak dekat.</li>
+        <li><strong>Penghancur Vest di Ronde Akhir:</strong> Pada ronde ke-4 ke atas di Clash Squad, semua musuh memakai Vest tebal. Pasif <em>Hayato</em> memastikan damage senjatamu tetap tembus maksimal meski darahmu mulai terkikis.</li>
+        <li><strong>Kombinasi Jarak Jauh &amp; Dekat Sempurna:</strong> Buka serangan dari jauh dengan Marksman Rifle (pasif <em>Rafael</em>), lalu ganti ke Shotgun/SMG saat maju dengan <em>Xayne + Jota</em>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- STEP BY STEP GAMEPLAY -->
+  <div class="section-box">
+    <h2>Cara Main Agar Efeknya Maksimal di Setiap Ronde CS</h2>
+    <div class="timeline">
+      <div class="step-card">
+        <div class="step-num">Langkah 1 • Pemilihan Senjata</div>
+        <p>Mulai Ronde 2, wajib beli senjata kategori <strong>Marksman Rifle</strong> (Woodpecker, AC80, SKS, SVD) atau <strong>Sniper</strong> (AWM/M82B) agar pasif peredam &amp; anti-revive Rafael aktif 100%.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">Langkah 2 • Eksekusi Target Pertama</div>
+        <p>Cari sudut tembak dari jarak menengah. Tembak satu musuh hingga knock—pasif Rafael akan membunuh target dengan cepat sementara Moco &amp; Otho membongkar posisi teman-temannya.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">Langkah 3 • Tabrak Pakai Xayne</div>
+        <p>Sesaat sebelum maju mengejar sisa musuh yang posisinya sudah ketahuan, pencet skill <strong>Xayne</strong>. Setiap musuh berikutnya yang knock akan me-reset ulang Shield 70 poin milikmu.</p>
+      </div>
+    </div>
+
+    <div class="gear-row">
+      <div class="gear-pill"><strong>Pet Wajib:</strong> Rockie (Kurangi Cooldown Xayne) atau Mr. Waggor (Suplai Gloo Wall)</div>
+      <div class="gear-pill"><strong>Loadout CS:</strong> Secret Clue / Supply Crate</div>
+      <div class="gear-pill"><strong>Senjata Pendamping:</strong> M1887 / MP40 / M1014 untuk jarak dekat</div>
+    </div>
+  </div>
+
+  <footer>
+    Panduan Kombinasi Karakter Free Fire • Mode Clash Squad (Xayne &amp; Rafael Core)
+  </footer>
+</div>
+
+<script>
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.build-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
